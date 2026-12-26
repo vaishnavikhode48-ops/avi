@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyMate AI</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--text:#1d1f33;--main:#4f46e5}
+@media(prefers-color-scheme:dark){:root{--bg:#11121c;--card:#1c1e2e;--text:#eceefb}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.6}
+main{max-width:640px;margin:auto;padding:16px}
+h1{color:var(--main)}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 16px #0001}
+input,select,button{font:inherit;width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #8886;background:var(--card);color:var(--text)}
+button{background:var(--main);color:#fff;border:0;cursor:pointer}
+button.opt{background:var(--card);color:var(--text);border:1px solid #8886;text-align:left}
+p{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>StudyMate AI</h1>
+<div class="card" id="box"></div>
+<small>AI can make mistakes. Check important facts.</small>
+</main>
+<script>
+const box = document.getElementById('box');
+let lesson, n, score, wrong;
+
+function add(tag, text, onclick) {
+  const el = document.createElement(tag);
+  el.textContent = text || '';
+  if (onclick) el.onclick = onclick;
+  box.append(el);
+  return el;
+}
+const clear = () => box.replaceChildren();
+function choose(values) {
+  const s = add('select');
+  values.forEach(v => s.add(new Option(v)));
+  return s;
+}
+
+function home(message) {
+  clear();
+  add('h2', 'What do you want to learn?');
+  if (message) add('p', message);
+  const topic = add('input');
+  topic.placeholder = 'e.g. Photosynthesis';
+  topic.maxLength = 200;
+  const level = choose(['Beginner', 'Intermediate', 'Exam revision']);
+  const language = choose(['English', 'Hindi', 'Marathi']);
+  add('button', 'Start learning', async () => {
+    if (!topic.value.trim()) return topic.focus();
+    const request = { topic: topic.value, level: level.value, language: language.value };
+    clear();
+    add('p', 'Preparing your lesson...');
+    try {
+      const r = await fetch('/api/generate', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      lesson = data;
+      explanation();
+    } catch (e) {
+      home(e.message || 'Something went wrong. Try again.');
+    }
+  });
+}
+
+function explanation() {
+  clear();
+  add('h2', 'Explanation');
+  add('p', lesson.explanation);
+  add('button', 'See notes', notes);
+}
+
+function notes() {
+  clear();
+  add('h2', 'Notes');
+  lesson.notes.forEach(x => add('p', '• ' + x));
+  const copy = add('button', 'Copy notes', async () => {
+    await navigator.clipboard.writeText(lesson.notes.join('\n'));
+    copy.textContent = 'Copied';
+  });
+  add('button', 'Take the quiz', startQuiz);
+}
+
+function startQuiz() { n = 0; score = 0; wrong = []; question(); }
+
+function question() {
+  clear();
+  const q = lesson.quiz[n];
+  add('small', `Question ${n + 1} of ${lesson.quiz.length}`);
+  add('h3', q.q);
+  q.options.forEach((option, i) => {
+    add('button', option, () => {
+      if (i === q.answer) score++; else wrong.push(q);
+      n++;
+      n < lesson.quiz.length ? question() : results();
+    }).className = 'opt';
+  });
+}
+
+function results() {
+  clear();
+  add('h2', `Your score: ${score} / ${lesson.quiz.length}`);
+  if (!wrong.length) add('p', 'All answers are correct.');
+  wrong.forEach(q => add('p', `${q.q}\nCorrect: ${q.options[q.answer]}\n${q.why}`));
+  add('button', 'Retry quiz', startQuiz);
+  add('button', 'New topic', () => home());
+}
+
+home();
+</script>
+</body>
+</html>

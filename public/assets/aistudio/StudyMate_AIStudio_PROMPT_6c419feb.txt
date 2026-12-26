@@ -1,0 +1,34 @@
+Build "StudyMate AI", a mobile-first AI learning app for college students,
+using React, TypeScript, Vite and Tailwind.
+
+FLOW: Topic input -> AI explanation -> Notes -> MCQ quiz -> Results
+
+SCREENS
+1. Home: topic box, level (Beginner, Intermediate, Exam revision), language
+   (English, Hindi, Marathi), "Start learning" button, recent topics.
+2. Explanation: simple explanation with an example.
+3. Notes: short headings and key points, with Copy and Download buttons.
+4. Quiz: 5 MCQs, 4 options each, one at a time, with progress.
+5. Results: score, correct answers with reasons, weak areas, "Retry" and
+   "New topic".
+
+AI
+- Use the Gemini API with the current Gemini Flash model.
+- Call Gemini only from server code. Keep GEMINI_API_KEY on the server,
+  never in the browser and never with a VITE_ prefix.
+- It must work in AI Studio preview and on Vercel: put the Gemini logic in
+  one shared file, used by the preview server and by a Vercel function in
+  /api. Include any vercel.json needed.
+- Ask for structured JSON output and validate it before showing it.
+- Limit the topic to 200 characters.
+- Show friendly errors with a Retry button, including the usage-limit error.
+- Show a note: "AI can make mistakes. Check important facts."
+
+DO NOT add Firebase, Supabase, login, Google Drive or Sheets, payments or
+mock data. Save recent topics and scores on the device only.
+
+DESIGN: clean, modern, indigo and white, dark mode, large readable text,
+loading skeletons.
+
+Include package.json, .env.example, .gitignore and README. Run the build and
+fix all errors.

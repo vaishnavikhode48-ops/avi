@@ -1,0 +1,6 @@
+{
+  "name": "StudyMate AI",
+  "description": "Mobile-first AI study companion for college students with structured explanations, revision notes, and interactive MCQ quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
